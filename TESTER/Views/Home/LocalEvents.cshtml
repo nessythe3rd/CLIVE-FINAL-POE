@@ -1,0 +1,120 @@
+﻿@model List<TESTER.Models.Event>
+
+@{
+    ViewBag.Title = "Events & Announcements";
+    var recommended = ViewBag.Recommended as List<TESTER.Models.Event> ?? new List<TESTER.Models.Event>();
+    var recent = ViewBag.Recent as List<TESTER.Models.Event> ?? new List<TESTER.Models.Event>();
+}
+
+<div class="container my-5">
+    <!-- Header -->
+    <div class="text-center mb-5">
+        <h2 class="fw-bold text-primary">Events & Announcements</h2>
+        <p class="text-muted">Stay informed about upcoming events and recent announcements in your community.</p>
+    </div>
+
+    <!-- Search Section -->
+    <div class="card shadow-sm mb-5">
+        <div class="card-body">
+            <form method="get" action="@Url.Action("LocalEvents", "Home")" class="row g-3 align-items-center justify-content-center">
+                <div class="col-md-3">
+                    <input type="text" name="search" value="@ViewBag.CurrentSearch" class="form-control" placeholder="Search by category..." />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label mb-0">Start Date</label>
+                    <input type="date" name="startDate" value="@ViewBag.CurrentStartDate" class="form-control" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label mb-0">End Date</label>
+                    <input type="date" name="endDate" value="@ViewBag.CurrentEndDate" class="form-control" />
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search me-1"></i>Search
+                    </button>
+                    <a href="@Url.Action("LocalEvents", "Home")" class="btn btn-success w-100">
+                        <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Recommended Events -->
+    @if (recommended.Count > 0)
+    {
+        <div class="mb-5">
+            <h3 class="text-center text-success mb-4"><i class="bi bi-stars me-2"></i>Recommended for You</h3>
+            <div class="row g-4">
+                @foreach (var e in recommended)
+                {
+                    <div class="col-md-4 col-lg-3">
+                        <div class="card shadow-sm border-0 h-100">
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold text-primary">@e.Title</h5>
+                                <p class="card-text mb-1"><strong>Date:</strong> @e.Date.ToString("MMMM dd, yyyy")</p>
+                                <p class="card-text"><strong>Category:</strong> @e.Category</p>
+                                <a href="@Url.Action("ViewEvent", "Home", new { id = e.Id })" class="btn btn-outline-primary btn-sm mt-2">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <!-- Recently Viewed -->
+    @if (recent.Count > 0)
+    {
+        <div class="mb-5">
+            <h3 class="text-center text-secondary mb-3">
+                <i class="bi bi-clock-history me-2"></i>Recently Viewed
+            </h3>
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+                @foreach (var e in recent)
+                {
+                    <div class="border rounded p-3 shadow-sm bg-light small text-center" style="min-width: 200px;">
+                        <strong>@e.Title</strong><br />
+                        <span class="text-muted">@e.Date.ToShortDateString() - @e.Category</span>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <!-- All Events -->
+    <div class="mb-4">
+        <h3 class="text-center text-primary mb-4"><i class="bi bi-calendar-event me-2"></i>All Events</h3>
+
+        @if (Model != null && Model.Count > 0)
+        {
+            <div class="row g-4">
+                @foreach (var e in Model)
+                {
+                    <div class="col-md-4 col-lg-3">
+                        <div class="card h-100 shadow-sm border-0">
+                            <div class="card-body">
+                                <h5 class="card-title fw-semibold">@e.Title</h5>
+                                <p class="card-text mb-1"><strong>Date:</strong> @e.Date.ToString("MMMM dd, yyyy")</p>
+                                <p class="card-text"><strong>Category:</strong> @e.Category</p>
+                            </div>
+                            <div class="card-footer bg-white border-0 text-end">
+                                <a href="@Url.Action("ViewEvent", "Home", new { id = e.Id })" class="btn btn-sm btn-outline-primary">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info text-center mt-4" role="alert">
+                <i class="bi bi-info-circle me-2"></i>No events found.
+            </div>
+        }
+    </div>
+</div>
